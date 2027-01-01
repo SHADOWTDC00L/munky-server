@@ -28,6 +28,9 @@ const CROWDED := 24000
 const OUT_BUFFER := 262144
 const FIRST_ID := 1000000
 const STALL_MS := 250
+## The same list as in the game.
+const EASY_CODES: Array[String] = ["6969", "1337", "2580", "0852", "1122", "6767", "QWER", "ASDF",
+	"ZXCV", "QWERTY", "ASDFGH", "MUNKY", "MONKEY", "GORILLA", "TEST", "GAME", "POOP", "COOL", "HELLO", "ROBLOX"]
 
 
 class Client:
@@ -320,7 +323,8 @@ func _new_id(room: Room) -> int:
 
 
 func _is_code(code: String) -> bool:
-	return code.length() == 4 and _only_has(code, "0123456789")
+	return code.length() >= 4 and code.length() <= 6 \
+		and _only_has(code, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
 
 
 func _is_key(key: String) -> bool:
@@ -334,14 +338,15 @@ func _only_has(text: String, letters: String) -> bool:
 	return true
 
 
-## Codes strangers would pick too: 1111, 1234, 4321, 1212, and a few famous ones.
+## Codes strangers would pick too: 1111, 1234, DCBA, 1212, and a few famous ones.
 static func is_easy(code: String) -> bool:
-	if code in ["6969", "1337", "2580", "0852", "1122", "6767"]:
+	if code in EASY_CODES or (code.length() == 4 and code.left(2) == code.right(2)):
 		return true
-	var steps := {}
-	for i in 3:
-		steps[code[i + 1].to_int() - code[i].to_int()] = true
-	return (steps.size() == 1 and absi(steps.keys()[0]) < 2) or code.left(2) == code.right(2)
+	var step := code.unicode_at(1) - code.unicode_at(0)
+	for i in range(1, code.length()):
+		if code.unicode_at(i) - code.unicode_at(i - 1) != step:
+			return false
+	return absi(step) < 2
 
 
 # --- Messages ---------------------------------------------------------------
